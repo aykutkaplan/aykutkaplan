@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Fünye FC</title>
+<meta name="claude:search" content="Fünye FC, futbol ile taktik nişancı oyununu birleştiren Türkçe, yukarıdan görünümlü 3'e 3 maç oyunu prototipi. Raund arasında silah ve ekipman alınır, gol atarak ya da rakip takımı saf dışı bırakarak raund kazanılır; top ayaktayken ateş edilemez. Botlara karşı ya da oda koduyla online oynanır. Çim saha, kum rengi siperler, mavi ve turuncu takımlar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira+Semi+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#26221c;--sand:#ecc98d;--pale:#fff4dc;--blue:#1f6fd1;--org:#e8641b;--red:#d42a2a;--claude-background:#fff4dc;--claude-color:#26221c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#c99a5b;color:var(--ink);font:600 16px/1.3 "Saira Semi Condensed","Arial Narrow",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+.st{font-family:"Saira Stencil One","Arial Black",sans-serif;font-weight:400;line-height:1}
+button,input{font:inherit;font-weight:700;color:var(--ink);border:2px solid var(--ink);border-radius:8px;background:var(--pale);min-height:44px;padding:0 14px}
+button{cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:var(--org);color:#fff;font-size:19px;min-height:52px}.go.b{background:var(--blue)}
+input{background:#fff;width:100%}
+#menu,#lobby,#over{position:fixed;inset:0;overflow-y:auto;display:grid;place-items:center;padding:16px}
+.card{width:min(440px,100%);background:var(--sand);border:3px solid var(--ink);border-radius:16px;padding:18px;display:grid;gap:12px;box-shadow:0 8px 0 #26221c55}
+h1{font-size:clamp(46px,14vw,64px);margin:0;text-align:center}
+.lead{text-align:center;margin:-4px 0 0;font-weight:700}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.seg{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--pale)}.seg button{flex:1;border:0;border-radius:0;background:none;min-height:42px;padding:0 6px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+h2{font-size:21px;margin:0}.sec{border-top:2px solid #26221c40;padding-top:12px;display:grid;gap:9px}
+label{font-size:15px}.note{margin:0;font-size:15px}
+#rooms{display:grid;gap:6px}#rooms button{display:flex;justify-content:space-between;align-items:center;width:100%}
+details summary{cursor:pointer;font-weight:800;min-height:32px}details ul{margin:4px 0 0;padding-left:20px}details li{margin:5px 0}
+.code{font-size:46px;letter-spacing:.12em;text-align:center;user-select:text;-webkit-user-select:text}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.teams ol{list-style:none;margin:0;padding:8px;border-radius:10px;color:#fff;display:grid;gap:5px}.teams li{background:#0003;border-radius:6px;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.t0{background:var(--blue)}.t1{background:var(--org)}
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--ink);color:#fff;pointer-events:auto;padding:0;min-height:48px}
+#top b{font-size:27px;min-width:44px;padding:9px 6px;text-align:center;font-weight:400}#clock{font-size:23px;padding:5px 9px;min-width:72px;text-align:center}#clock small{display:block;font:700 13px/1 "Saira Semi Condensed",sans-serif;margin-top:2px}
+#feed{position:absolute;top:66px;right:8px;display:grid;gap:4px;justify-items:end;font-size:14px;max-width:52vw}#feed div{background:#26221cd9;color:#fff;border-radius:6px;padding:3px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.c0{color:#8fc0ff}.c1{color:#ffb185}
+#menuB{position:absolute;top:8px;right:8px;pointer-events:auto;padding:0 11px}
+#say{position:absolute;top:19%;left:50%;transform:translateX(-50%);width:92vw;text-align:center;color:#fff;font-size:clamp(34px,10vw,58px);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity .15s}#say small{display:block;font:800 19px/1.25 "Saira Semi Condensed",sans-serif;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}#say.on{opacity:1}
+#stat{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;color:#fff;white-space:nowrap}#stat span{background:#26221ce0;border-radius:8px;padding:5px 9px;font-size:16px}#stat .st{font-size:21px}#stat .low{background:var(--red)}
+#acts{position:absolute;right:10px;bottom:58px;display:grid;grid-template-columns:repeat(3,54px);gap:7px;pointer-events:auto;direction:rtl}#acts button{direction:ltr;width:54px;height:54px;padding:0;font-size:13px;line-height:1.05;border-radius:50%;background:#fff4dce6}#acts button.big{background:var(--org);color:#fff}#acts kbd{display:block;font:800 13px/1 inherit;font-family:inherit;opacity:.75}
+.touch #acts{bottom:248px}.touch #acts kbd{display:none}
+#shop{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:min(560px,calc(100% - 16px));background:var(--sand);border:3px solid var(--ink);border-radius:14px;padding:10px;pointer-events:auto;display:grid;gap:8px}
+#shop header{display:flex;justify-content:space-between;align-items:center;gap:8px}#cash{font-size:26px}
+#guns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#guns button{padding:5px 2px 6px;font-size:14px;line-height:1.15;display:grid;justify-items:center;min-height:64px;align-content:center}#guns svg{width:58px;height:24px;display:block}#guns button.own{background:var(--ink);color:#fff}#guns button em{font-style:normal;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:5px 4px;text-align:center}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}tr.me td{font-weight:800;text-decoration:underline}tbody tr{color:#fff}tr.t0 td{background:var(--blue)}tr.t1 td{background:var(--org)}
+#tab{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:min(430px,calc(100% - 16px));background:var(--sand);border:3px solid var(--ink);border-radius:12px;padding:8px}
+[hidden]{display:none!important}
+@media(max-width:480px){#menuB{top:62px}#feed{top:112px}#stat span{padding:4px 7px;font-size:15px}}
+@media(max-height:520px){.touch #acts{bottom:52px;right:190px}#guns button{min-height:44px}#guns svg{display:none}#guns{grid-template-columns:repeat(8,minmax(0,1fr))}#shop{width:calc(100% - 16px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="game" tabindex="0" role="application" aria-label="Maç. W A S D ile koş, fareyle nişan al, tıklayarak ateş et ya da şut çek."></canvas>
+<div id="hud" hidden>
+ <button id="top" aria-label="Skor tablosunu aç"><b id="s0" class="st t0">0</b><span id="clock" class="st">0:00<small></small></span><b id="s1" class="st t1">0</b></button>
+ <button id="menuB" aria-label="Maç menüsü">Menü</button><div id="feed" aria-live="polite"></div><div id="say" class="st" role="status"></div>
+ <div id="acts"><button id="aT" class="big"><kbd>Boşluk</kbd>Kay</button><button id="aR"><kbd>R</kbd>Şarjör</button><button id="a0"></button><button id="a1"></button><button id="a2"></button></div>
+ <div id="stat"><span id="hp" class="st"></span><span id="gun"></span><span id="money"></span></div>
+ <div id="shop" hidden><header><span id="cash" class="st"></span><button id="ready" class="go b" style="min-height:44px">Hazırım</button></header><div id="guns"></div></div>
+ <div id="tab" hidden></div>
+</div>
+<section id="menu"><div class="card"><h1 class="st">Fünye FC</h1><p class="lead">Top ayağındayken silahın susar.</p>
+ <label>Adın<input id="nick" maxlength="14" autocomplete="off" placeholder="Oyuncu"></label>
+ <div class="seg" role="group" aria-label="Bot zorluğu" id="skill"><button data-k="0">Kolay</button><button data-k="1">Orta</button><button data-k="2">Zor</button></div>
+ <button id="solo" class="go">Botlarla oyna</button>
+ <div class="sec"><div class="row"><h2>Online</h2><claude-share style="flex:none"></claude-share></div><p class="note" id="netNote">Bağlanılıyor…</p><div id="net" hidden style="display:grid;gap:9px"><div id="rooms"></div><button id="mk" class="go b">Oda kur</button><form class="row" id="joinF"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="Oda kodu" aria-label="Oda kodu"><button>Katıl</button></form></div></div>
+ <details><summary>Nasıl oynanır?</summary><ul><li>Raund kazanmanın üç yolu var: gol at, rakip takımı düşür ya da süre bittiğinde topu rakip yarıda tut. 7 raund alan kazanır.</li><li>Topun üstünden geçince alırsın. Topla ateş edemezsin; ateş düğmesini basılı tutup bırakınca şut çekersin.</li><li>Mermi ve bomba boştaki topu iter. Kayarak topu rakibin ayağından alırsın.</li><li>Raund başında kazandığın parayla silah ve ekipman al. Düşersen silahını kaybedersin.</li><li><b>Klavye:</b> WASD, fare, Boşluk kay, R şarjör, G bomba, F flaş, C sis, Tab skor.</li><li><b>Dokunmatik:</b> Sol yarı koşar, sağ yarı nişan alır. Uca itince ateş eder, topla geri bırakınca şut çeker.</li></ul></details></div></section>
+<section id="lobby" hidden><div class="card"><h2 id="lT">Oda kodu</h2><div id="lCode" class="code st"></div><p class="note" id="lNote"></p><div class="teams"><ol class="t0" id="l0"></ol><ol class="t1" id="l1"></ol></div><button id="swap">Takım değiştir</button><button id="begin" class="go">Maçı başlat</button><button id="lBack">Odadan çık</button></div></section>
+<section id="over" hidden><div class="card"><h1 class="st" id="oT"></h1><div id="oTab"></div><button id="again" class="go">Yeni maç</button><button id="resume" class="go b">Maça dön</button><button id="oSnd"></button><button id="quit">Ana menü</button></div></section>
+<script src="engine.js"></script><script src="bots.js"></script><script src="draw.js"></script><script src="net.js"></script><script src="game.js"></script>
+</body></html>
