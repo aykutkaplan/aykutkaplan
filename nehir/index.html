@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Nehir bulmaca oyunu</title>
+<meta name="claude:search" content="Nehir, tek parmakla oynanan Türkçe bir mobil bulmaca oyunu prototipi. Oyuncu kuru toprağa damlaların gösterdiği uzunlukta nehirler çizer, bir alanı çevreleyince içi çiçek açar ve toprak yeşerir. Sonsuz ve günlük modları var. Terracotta bir vadi, turkuaz su ve pembe çiçeklerle çizilmiştir. Block Blast benzeri bir blok ve çizgi çizme bulmacası.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#42142a;--pink:#d81b66;--teal:#0b7f93;--paper:#fff3e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#ffc08a;color:var(--ink);font:500 16px/1.35 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#scene{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;max-width:540px;margin:auto;padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px}
+header,.bar,.tray,.tabs,.acts{display:flex;align-items:center}
+header{justify-content:space-between;gap:8px}
+h1{font-size:30px;line-height:1;font-weight:800;margin:0}
+button{font:inherit;font-weight:700;line-height:1;color:var(--ink);background:var(--paper);border:0;border-radius:14px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;box-shadow:0 3px 0 #42142a40;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #42142a40}
+button:disabled{background:#d9b9a4;color:#7a5358;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.acts{gap:8px}.acts button{padding:0 11px}
+.tabs{background:#42142a26;border-radius:16px;padding:3px}
+.tabs button{background:none;box-shadow:none;border-radius:13px}
+.tabs button[aria-pressed=true]{background:var(--paper)}
+.bar{justify-content:space-between;align-items:flex-end;gap:16px}
+#score{font-size:44px;line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
+#best{font-size:15px}
+.goal{flex:0 1 190px;font-size:15px;font-weight:700;text-align:right}
+.meter{height:12px;border-radius:9px;background:#42142a38;overflow:hidden;margin-top:3px}
+.meter i{display:block;height:100%;width:0;border-radius:9px;background:#1f8a4c;transition:width .5s}
+#wrap{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+#board{display:block;border-radius:24px;touch-action:none;cursor:crosshair}
+#toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-12px);background:var(--ink);color:#fff;border-radius:16px;padding:9px 16px;font-weight:700;text-align:center;width:max-content;max-width:88%;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#tip{min-height:44px;display:grid;place-items:center;text-align:center;color:#fff;font-weight:700;font-size:16px;line-height:1.25;text-wrap:balance}
+.tray{justify-content:center;gap:22px;height:82px}
+.drop{width:64px;height:78px;position:relative;transition:transform .18s,opacity .2s}
+.drop svg{width:100%;height:100%;overflow:visible}
+.drop b{position:absolute;inset:26px 0 0;text-align:center;font-size:29px;line-height:1.35;font-weight:800;color:#fff}
+.drop.used{opacity:0;transform:scale(.3)}
+.drop.stuck{opacity:.42}
+.drop.hit{transform:translateY(-6px) scale(1.14)}
+dialog{border:0;border-radius:26px;background:var(--paper);color:var(--ink);padding:24px 22px;width:min(350px,calc(100vw - 32px));text-align:center;box-shadow:0 10px 0 #42142a55}
+dialog::backdrop{background:#42142a99}
+dialog h2{font-size:32px;line-height:1.05;margin:0 0 4px;font-weight:800}
+dialog p{margin:6px 0}
+.big{font-size:60px;line-height:1;font-weight:800;color:var(--pink)}
+#strip{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+dialog button{width:100%;margin-top:10px;background:#ffd9b5}
+dialog button.go{background:var(--teal);color:#fff}
+dialog ol{text-align:left;padding-left:22px;margin:10px 0}dialog li{margin:6px 0}
+[hidden]{display:none!important}
+@media(max-height:620px){#score{font-size:32px}.tray{height:62px}.drop{width:50px;height:60px}.drop b{inset:18px 0 0;font-size:24px}#tip{min-height:24px;font-size:14px}main{gap:5px}}
+@media(max-width:380px){h1{font-size:24px}.tabs button{padding:0 9px}.acts{gap:5px}.acts button{padding:0 9px;min-width:40px}main{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<svg id="scene" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27d"/><stop offset="1" stop-color="#ffe0ae"/></linearGradient></defs>
+ <rect width="800" height="1000" fill="url(#sky)"/>
+ <circle cx="610" cy="215" r="82" fill="#fff0c9"/>
+ <path d="M0 330Q90 200 190 270T400 235T600 285T800 210V1000H0Z" fill="#f39a78"/>
+ <path id="h1s" d="M0 430Q140 300 310 390T600 370T800 400V1000H0Z"/>
+ <path id="h2s" d="M0 590Q200 470 420 560T800 520V1000H0Z"/>
+ <path d="M470 552Q380 620 500 690T330 860T420 1000H620Q520 900 610 800T590 640T486 553Z" fill="#23b5c8"/>
+ <path id="h3s" d="M0 790Q190 715 400 775T800 740V1000H0Z"/>
+ <g id="meadow"></g>
+</svg>
+<main>
+ <header><h1>Nehir</h1>
+  <div class="tabs" role="group" aria-label="Oyun modu"><button id="mEndless">Sonsuz</button><button id="mDaily">Günlük</button></div>
+  <div class="acts"><button id="help" aria-label="Nasıl oynanır"><svg viewBox="0 0 24 24"><path d="M8 8.5a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.6M12 19.2v.1"/></svg></button><button id="snd" aria-label="Ses"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500Z"/><path id="sndOn" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path id="sndOff" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+ </header>
+ <div class="bar"><div><div id="score">0</div><div id="best"></div></div><div class="goal"><span id="goalT"></span><div class="meter"><i id="goalB"></i></div></div></div>
+ <div id="wrap"><canvas id="board" tabindex="0" role="application" aria-label="Oyun tahtası. Ok tuşlarıyla gez, boşlukla nehre başla ve bitir, Escape ile vazgeç."></canvas><div id="toast" role="status"></div></div>
+ <div class="tray" id="tray" aria-label="Damlalar"></div>
+ <div id="tip"></div>
+ <div class="acts" style="justify-content:center"><button id="undo">Geri al</button><button id="fresh">Yeni oyun</button></div>
+</main>
+<dialog id="over"><h2 id="oTitle"></h2><div class="big" id="oScore"></div><p id="oBest"></p><p id="oStats"></p><p id="strip"></p><button class="go" id="again">Tekrar oyna</button><button id="oUndo">Son hamleyi geri al</button><button id="share">Sonucu kopyala</button></dialog>
+<dialog id="how"><h2>Nasıl oynanır</h2><ol><li>Parmağını sürükleyerek nehir çiz. Uzunluğu damlalardan birindeki sayıya eşit olmalı.</li><li>Bir alanı suyla tamamen çevrele. İçi çiçek açar, halka boşalır. Tahta kenarı duvar sayılmaz.</li><li>Büyük halka katlanarak daha çok puan getirir. Peş peşe halkalar puanı çarpar.</li><li>Tomurcuğu çevrelersen bonus alırsın. Kayanın üstüne çizilmez, ama çevrelersen kalkar.</li><li>40 kareyi yeşert, vadi canlansın. Çizecek yer kalmazsa oyun biter.</li></ol><button class="go" id="howOk">Anladım</button><button id="howTut">Alıştırmayı oyna</button></dialog>
+<dialog id="ask"><h2>Yeni oyun?</h2><p>Şu anki oyunun biter.</p><button class="go" id="askYes">Yeni oyuna başla</button><button id="askNo">Oyuna dön</button></dialog>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body></html>
